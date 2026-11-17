@@ -414,3 +414,10 @@ def test_an_earlier_post_is_context_never_the_news():
     b = brief.parse_answer(answer, posts, earlier)
     assert b.topics[0].key == [new.id] and set(b.topics[0].posts) == {old.id, new.id}
     assert re.search(r"@r · \w{3} \d{1,2} \w{3} \d\d:\d\d<", page.card(old))
+    only_old = json.dumps({"stories": [{"headline": "old", "gist": "g", "key": [], "posts": [old.id]}],
+                           "theses": [{"posts": [old.id], "claim": "c", "steps": ["s"]}]})
+    b = brief.parse_answer(only_old, posts, earlier)
+    assert not b.topics and not b.theses and old.id in b.other and new.id in b.other  # nothing dropped
+    quoting = parse.Post(id="9", handle="s", name="S", created_ms=1_794_700_000_000, text="look", quote=old)
+    assert re.fullmatch(r"\w{3} \d{1,2} \w{3} \d\d:\d\d", json.loads(brief._line(quoting))["quotes"]["when"])
+    assert re.search(r">@r · \w{3} \d{1,2} \w{3} \d\d:\d\d</a>", page.card(quoting))

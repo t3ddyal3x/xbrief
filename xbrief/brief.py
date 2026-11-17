@@ -189,9 +189,16 @@ def _vids(p: Post) -> list[dict]:
     return out
 
 
+def when(ms: int) -> str:
+    return time.strftime("%a %-d %b %H:%M", time.localtime(ms / 1000))
+
+
 def _inside(p: Post) -> dict:
-    """A post another one reposts or quotes: who, its words, its Article and videos, and what it quotes in turn."""
+    """A post another one reposts or quotes: who, when, its words, its Article and videos, and what it quotes in turn.
+    Its date too, since a quote can be weeks old (2026-11-17)."""
     d: dict = {"who": f"@{p.handle}", "text": p.text}
+    if p.created_ms:
+        d["when"] = when(p.created_ms)
     if p.article:
         d["article"] = _art(p)
     if p.videos:
@@ -212,7 +219,7 @@ def earlier_ids(posts: dict[str, Post], after_id: int) -> set[str]:
 
 def _line(p: Post, earlier: bool = False) -> str:
     d: dict = {"id": p.id, "who": f"@{p.handle}", "name": p.name,  # the date too: "Mon 10:53" fit two Mondays
-               "when": time.strftime("%a %-d %b %H:%M", time.localtime(p.created_ms / 1000))}
+               "when": when(p.created_ms)}
     if earlier:
         d["earlier"] = True
     text = p.text
@@ -291,7 +298,7 @@ def parse_answer(answer: str, posts: dict[str, Post], earlier: set[str] = frozen
             continue
         claim = thesis_words(t.get("claim"), "claim")
         ids = free(t.get("posts"))
-        if not (claim and ids):
+        if not (claim and ids) or set(ids) <= earlier:  # a thesis made only of old posts is not this brief's
             continue
         steps = [thesis_words(x, "step") for x in (t.get("steps") or [])[:MAX_STEPS] if isinstance(x, str) and x.strip()]
         b.theses.append(Thesis(take(ids), claim, steps, thesis_words(t.get("if_it_holds"), "if_it_holds"),
@@ -306,6 +313,8 @@ def parse_answer(answer: str, posts: dict[str, Post], earlier: set[str] = frozen
         ids = free(t.get("posts"))
         key = [i for i in free(t.get("key")) if i not in earlier][:MAX_KEY]  # an old post is never shown as the news
         ids = list(dict.fromkeys(key + ids))
+        if set(ids) <= earlier:  # a story told only by old posts is not this brief's news; they fall to the end
+            return
         headline = " ".join(str(t.get("headline") or "").split())[:HEADLINE_CHARS]
         gist = words(t.get("gist"), GIST_WORDS)
         if ids and (headline or gist):

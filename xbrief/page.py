@@ -213,7 +213,8 @@ def card(p: Post) -> str:
            + f'<a href="{esc(shown.url)}" rel="noreferrer">@{esc(shown.handle)} · {day(shown.created_ms)}</a>'
            + (f'<span>reposted by @{esc(p.handle)}</span>' if p.retweet_of else ""))
     q = shown.quote
-    quote = (f'<div class="q"><p class="who"><a href="{esc(q.url)}" rel="noreferrer">@{esc(q.handle)}</a></p>'
+    quote = (f'<div class="q"><p class="who"><a href="{esc(q.url)}" rel="noreferrer">@{esc(q.handle)}'
+             f'{" · " + day(q.created_ms) if q.created_ms else ""}</a></p>'
              f'<div class="t">{tight(q)}</div>{vids(q)}</div>' if q and not q.unreadable else "")
     return (f'<article class="card"><p class="who">{who}</p><div class="t">{tight(shown)}</div>'
             f'{imgs(shown, 1)}{vids(shown)}{quote}</article>')

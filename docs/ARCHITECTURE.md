@@ -158,7 +158,9 @@ showed his 9 Nov "still short HYPE and SOL" post as a key card beside Saturday's
 so it read as current; he had covered on 10 Nov, gone long on the 14th and gone flat on the 16th. The writer had seen
 "Mon 10:53" for both Mondays. Now each post's `when` carries the date, a post from before the run's boundary is marked
 `"earlier": true` and the instructions say to write about what is new and date any earlier post it uses;
-`parse_answer` drops an earlier post from `key` whatever the writer says; and a card shows day, date and time.
+`parse_answer` drops an earlier post from `key` whatever the writer says, and drops a story or thesis made only of
+earlier posts (they fall to the end, never lost); a quoted post carries its date to the writer and on the card; and a
+card shows day, date and time.
 
 ## Long videos (2026-10-16)
 The operator: transcript summaries for X and YouTube videos, only those of 10 minutes or more, the fastest way, never
