@@ -49,6 +49,11 @@ have its first lines, so say the argument is cut short wherever that matters. A 
 podcast episode it links to ("videos"): its summary was written from the whole transcript, so take what it says as
 what the post carries.
 
+Each post's "when" gives its day and date. A post marked "earlier": true was posted before the last brief; it is
+here only because a newer post in the same conversation replies to it or quotes it. Write about what is new since
+the last brief. An earlier post may explain a new one, and then say when it was posted ("on Monday 9 Nov he was
+still short"), but never report it as news, never build a headline on it, and never list it as a key post.
+
 The brief has {parts} parts. A post id goes in one part only, once. Do not invent ids.
 """
 
@@ -196,9 +201,20 @@ def _inside(p: Post) -> dict:
     return d
 
 
-def _line(p: Post) -> str:
-    d: dict = {"id": p.id, "who": f"@{p.handle}", "name": p.name,
-               "when": time.strftime("%a %H:%M", time.localtime(p.created_ms / 1000))}
+def earlier_ids(posts: dict[str, Post], after_id: int) -> set[str]:
+    """The posts from before the last brief, which are here only as context for a newer post in their conversation
+    (unique_posts keeps a conversation whole). Operator, 2026-11-17: a Monday-week post headlined as Saturday's news."""
+    if not after_id:
+        return set()
+    since = parse.snowflake_ms(after_id)
+    return {i for i, p in posts.items() if p.created_ms and p.created_ms < since}
+
+
+def _line(p: Post, earlier: bool = False) -> str:
+    d: dict = {"id": p.id, "who": f"@{p.handle}", "name": p.name,  # the date too: "Mon 10:53" fit two Mondays
+               "when": time.strftime("%a %-d %b %H:%M", time.localtime(p.created_ms / 1000))}
+    if earlier:
+        d["earlier"] = True
     text = p.text
     for ln in p.links:
         if ln.get("short"):
@@ -221,8 +237,8 @@ def _line(p: Post) -> str:
     return json.dumps(d, ensure_ascii=False)
 
 
-def prompt(posts: dict[str, Post]) -> str:
-    return instructions() + "\n".join(_line(p) for p in posts.values()) + "\n"
+def prompt(posts: dict[str, Post], earlier: set[str] = frozenset()) -> str:
+    return instructions() + "\n".join(_line(p, p.id in earlier) for p in posts.values()) + "\n"
 
 
 def claude_cmd(model: str | None = None) -> list[str]:
@@ -254,7 +270,7 @@ def json_in(answer: str):
     return json.JSONDecoder().raw_decode(answer, start)[0]
 
 
-def parse_answer(answer: str, posts: dict[str, Post]) -> Brief:
+def parse_answer(answer: str, posts: dict[str, Post], earlier: set[str] = frozenset()) -> Brief:
     obj = json_in(answer)
     placed: set[str] = set()
     b = Brief()
@@ -288,7 +304,7 @@ def parse_answer(answer: str, posts: dict[str, Post]) -> Brief:
         if not isinstance(t, dict):
             return
         ids = free(t.get("posts"))
-        key = free(t.get("key"))[:MAX_KEY]
+        key = [i for i in free(t.get("key")) if i not in earlier][:MAX_KEY]  # an old post is never shown as the news
         ids = list(dict.fromkeys(key + ids))
         headline = " ".join(str(t.get("headline") or "").split())[:HEADLINE_CHARS]
         gist = words(t.get("gist"), GIST_WORDS)
@@ -310,11 +326,12 @@ def write(entries: list[Entry], ask=ask_claude, after_id: int = 0) -> tuple[Brie
     posts = unique_posts(entries, after_id)
     if not posts:
         return Brief(), posts
-    text = prompt(posts)
+    earlier = earlier_ids(posts, after_id)
+    text = prompt(posts, earlier)
     try:
         try:
-            return parse_answer(ask(text), posts), posts
+            return parse_answer(ask(text), posts, earlier), posts
         except ValueError:  # an answer that is not valid JSON (2026-11-01: one bad comma) is asked for once more
-            return parse_answer(ask(text), posts), posts
+            return parse_answer(ask(text), posts, earlier), posts
     except Exception as e:  # the brief still goes out: every post, unsummarised, and why
         return Brief(other=list(posts), writer_error=f"{type(e).__name__}: {e}"[:300]), posts

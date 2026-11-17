@@ -202,14 +202,15 @@ def tight(p: Post) -> str:
 
 
 def card(p: Post) -> str:
-    """A key post as it was written, beside the story it carries: name, @handle and time (the link to X), its text,
-    its first picture, what it quotes. Built from the post alone."""
+    """A key post as it was written, beside the story it carries: name, @handle and day, date and time (the link to
+    X; operator 2026-11-17: a time alone made a Nov 9 post read as that day's), its text, its first picture, what it
+    quotes. Built from the post alone."""
     if p.unreadable:
         return ""
     shown = p.shown
     name = EMOJI.sub("", shown.name or "").strip()
     who = ((f'<b>{esc(name)}</b>' if name and name != shown.handle else "")
-           + f'<a href="{esc(shown.url)}" rel="noreferrer">@{esc(shown.handle)} · {hhmm(shown.created_ms)}</a>'
+           + f'<a href="{esc(shown.url)}" rel="noreferrer">@{esc(shown.handle)} · {day(shown.created_ms)}</a>'
            + (f'<span>reposted by @{esc(p.handle)}</span>' if p.retweet_of else ""))
     q = shown.quote
     quote = (f'<div class="q"><p class="who"><a href="{esc(q.url)}" rel="noreferrer">@{esc(q.handle)}</a></p>'

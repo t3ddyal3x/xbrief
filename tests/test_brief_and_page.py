@@ -395,3 +395,22 @@ def test_an_article_quoted_two_deep_still_leads_and_is_marked():
     b = brief.parse_answer(json.dumps(ans), posts)
     assert [t.claim for t in b.theses] == ["Only 4% costs 15%.", "Long."]
     assert '<span class="n">Article · @kawz</span>' in page.thesis_html(b.theses[0], posts, {}, "th0")
+
+
+def test_an_earlier_post_is_context_never_the_news():
+    """Operator, 2026-11-17: a conversation kept whole brought in a Nov 9 post; the writer saw only "Mon 10:53", made it
+    a key post, and its card showed the time alone, so a week-old short read as that day's."""
+    old = parse.Post(id=str(parse.ms_to_snowflake(1_794_239_638_000)), handle="r", name="R", created_ms=1_794_239_638_000,
+                     text="still short")
+    new = parse.Post(id=str(parse.ms_to_snowflake(1_794_694_671_000)), handle="r", name="R", created_ms=1_794_694_671_000,
+                     text="buying")
+    posts = {old.id: old, new.id: new}
+    earlier = brief.earlier_ids(posts, parse.ms_to_snowflake(1_794_600_000_000))
+    assert earlier == {old.id} and brief.earlier_ids(posts, 0) == set()
+    lines = [json.loads(x) for x in brief.prompt(posts, earlier).split("BEGIN POSTS\n")[1].splitlines()]
+    assert lines[0]["earlier"] is True and "earlier" not in lines[1]
+    assert re.fullmatch(r"\w{3} \d{1,2} \w{3} \d\d:\d\d", lines[0]["when"])  # the date, not just the weekday
+    answer = json.dumps({"stories": [{"headline": "R buys", "gist": "g", "key": [old.id, new.id], "posts": [old.id, new.id]}]})
+    b = brief.parse_answer(answer, posts, earlier)
+    assert b.topics[0].key == [new.id] and set(b.topics[0].posts) == {old.id, new.id}
+    assert re.search(r"@r · \w{3} \d{1,2} \w{3} \d\d:\d\d<", page.card(old))

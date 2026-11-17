@@ -152,6 +152,14 @@ writer's key, `Topic`'s and `Thesis`'s field are `focus`, no longer `hype`; the 
 The instructions say "I follow HYPE closely" where they said "I trade HYPE". Made so the public copy on GitLab ships
 with no focus (`../docs/plans/2026-10-21_publish-anonymously.md`).
 
+**Old posts are context, never the news (2026-11-17).** A conversation is kept whole (`unique_posts`), so a reply
+thread brings in its older posts. The 17 Nov brief headlined "Rhino buys HYPE after holding it as a main short" and
+showed his 9 Nov "still short HYPE and SOL" post as a key card beside Saturday's buy, with the time alone ("10:53"),
+so it read as current; he had covered on 10 Nov, gone long on the 14th and gone flat on the 16th. The writer had seen
+"Mon 10:53" for both Mondays. Now each post's `when` carries the date, a post from before the run's boundary is marked
+`"earlier": true` and the instructions say to write about what is new and date any earlier post it uses;
+`parse_answer` drops an earlier post from `key` whatever the writer says; and a card shows day, date and time.
+
 ## Long videos (2026-10-16)
 The operator: transcript summaries for X and YouTube videos, only those of 10 minutes or more, the fastest way, never
 downloading a video to run Whisper on it. Measured first (`docs/plans/2026-10-16_videos.md`): X makes its own

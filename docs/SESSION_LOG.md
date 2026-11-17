@@ -1,5 +1,14 @@
 # xbrief — session log
 
+## 2026-11-17 — an old post no longer reads as that day's news
+Operator: "so he's short again?" then "fix this please; it's very confusing". The day's brief paired Rhino's 14 Nov
+HYPE buy with his 9 Nov short post as key cards, each showing only a time; he had covered on the 10th and gone flat
+on the 16th. Cause: a conversation kept whole brings older posts in, and the writer saw only a weekday and time.
+- The writer gets the date in `when`, and `"earlier": true` on posts from before the boundary, told to use them only
+  as dated context (`brief.earlier_ids`, `HEAD`); `parse_answer` never keeps an earlier post as a key post.
+- Cards show "Mon 9 Nov 10:53", not "10:53" (`page.card`), which also clears up briefs already stored.
+- Test: `test_an_earlier_post_is_context_never_the_news`. Today's brief was not rewritten.
+
 ## 2026-11-10 — a cleanup pass for speed and one copy of each thing
 Operator: "run that cleanup command on xbrief to make sure it's performant and efficient". Measured on a copy of
 the real db: a brief page ~12 ms, History ~2 ms, Sites ~5 ms; only Search was worth speeding up.
