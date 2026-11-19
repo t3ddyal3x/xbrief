@@ -388,6 +388,32 @@ def test_a_brief_now_the_same_morning_catches_up_the_early_brief_as_one(monkeypa
     assert server.live(page.at_of(early, meta), now=dt.datetime.now())["text"] == "Nothing new since 07:06."
 
 
+def test_a_read_that_failed_with_nothing_read_is_not_reported_once_a_later_read_covers_it(monkeypatch):
+    """19 Nov 2026: the 05:27 read timed out with 0 pages; the 09:13 catch-up read the whole night, yet the brief
+    kept saying "The read stopped early: TimeoutError"."""
+    from builders import sid
+
+    from xbrief import collect
+
+    a_writer(monkeypatch)
+    started = int(dt.datetime(2026, 10, 21, 5, 27).timestamp() * 1000)
+
+    async def failed(hours=None, progress=None):
+        return collect.Result(started_ms=started, finished_ms=started + 60_000, stop="TimeoutError: ", normal=False,
+                              boundary_id=int(sid(0)), pages=[])
+
+    monkeypatch.setattr(cli.collect, "run", failed)
+    cli.main(["run", "--now", "--label", "am"])
+    early = store.latest_name()
+    assert not store.runs()[0]["meta"]["normal"]
+
+    a_read(monkeypatch, (9, 13), [3, 2, 1], 0, 3)
+    assert cli.main(["run", "--now", "--label", "am"]) == 0
+    meta = store.runs()[0]["meta"]
+    assert store.latest_name() == early and len(meta["reads"]) == 2
+    assert meta["normal"] and "stopped early" not in page.status_html(meta, brief.Brief())
+
+
 def test_a_run_of_another_day_or_window_is_a_brief_of_its_own(monkeypatch):
     asked = a_writer(monkeypatch)
     a_read(monkeypatch, (5, 12), [3, 2, 1], 0, 3)

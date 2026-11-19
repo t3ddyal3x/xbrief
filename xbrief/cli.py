@@ -47,7 +47,8 @@ def reads_of(meta: dict, label: str) -> list[dict]:
 
 def combine(reads: list[dict]) -> tuple[list[dict], dict, dict]:
     """Several reads as one: their pages in order, their Articles, and one meta. The window opens where the first read
-    began; the read ended where the last did; a read that stopped early or left a gap is said."""
+    began; the read ended where the last did; a read that stopped early or left a gap is said, unless it read
+    nothing and a later read covered its window."""
     pages: list[dict] = []
     articles: dict[str, list[dict]] = {}
     for r in reads:
@@ -56,7 +57,9 @@ def combine(reads: list[dict]) -> tuple[list[dict], dict, dict]:
         for pid, pgs in (raw.get("articles") or {}).items():
             articles.setdefault(pid, []).extend(pgs)
     first, last = reads[0], reads[-1]
-    early = [r["stop"] for r in reads if not r.get("normal")]
+    # A read that stopped early having read nothing left the bookmark where it was, so the next read covered its
+    # whole window: only the last read's early stop, or one that read pages (and moved the bookmark), still matters.
+    early = [r["stop"] for r in reads if not r.get("normal") and (r is last or r.get("page_count"))]
     meta = {**{k: last.get(k) for k in READ_KEYS}, "started_ms": first.get("started_ms"),
             "boundary_id": first.get("boundary_id"), "normal": not early, "stop": "; ".join(early) or last.get("stop"),
             "gap": any(r.get("gap") for r in reads), "ranked": any(r.get("ranked") for r in reads),
