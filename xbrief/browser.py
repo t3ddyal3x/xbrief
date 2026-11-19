@@ -34,11 +34,22 @@ FLAGS = [
     "--disable-backgrounding-occluded-windows",
     "--disable-renderer-backgrounding",
     "--disable-background-timer-throttling",
+    "--hide-crash-restore-bubble",
 ]
 WINDOW = {"width": 1440, "height": 900}
 
 
 class BrowserError(Exception): ...
+
+
+def forget_tabs(profile: pathlib.Path) -> None:
+    """Drop the profile's saved tabs. A run ends by killing Brave, which Brave counts as a crash and answers by
+    reopening every tab it had: they piled up run after run (a 41 MB tab file on 19 Nov 2026), each one loading
+    x.com at start. Only the tab-restore files go; cookies and the login stay. Call only while it is not running."""
+    sessions = profile / "Default" / "Sessions"
+    if sessions.is_dir():
+        for f in sessions.iterdir():
+            f.unlink(missing_ok=True)
 
 
 def launch(profile: pathlib.Path) -> None:
@@ -47,6 +58,7 @@ def launch(profile: pathlib.Path) -> None:
     profile.mkdir(parents=True, exist_ok=True)
     os.chmod(profile, 0o700)
     (profile / "DevToolsActivePort").unlink(missing_ok=True)
+    forget_tabs(profile)
     subprocess.run(["open", "-n", "-g", "-a", BRAVE_APP, "--args", f"--user-data-dir={profile}", *FLAGS], check=True)
 
 
@@ -228,6 +240,7 @@ def login_window(profile: pathlib.Path, url: str = "https://x.com/login") -> Non
         raise BrowserError("the job's Brave profile is already open")
     profile.mkdir(parents=True, exist_ok=True)
     os.chmod(profile, 0o700)
+    forget_tabs(profile)
     subprocess.run(["open", "-n", "-a", BRAVE_APP, "--args", f"--user-data-dir={profile}", "--no-first-run",
                     "--no-default-browser-check", url], check=True)
 
