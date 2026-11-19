@@ -10,6 +10,10 @@ day's brief was empty. Brave updated itself at 21:58 on 18 Nov during a run; the
 - Fix: `browser.forget_tabs` clears the profile's saved tabs (`Default/Sessions`) before each launch and login
   window, and `--hide-crash-restore-bubble` is on. The cookies and the login stay.
 - Operator logged in again; `probe` says logged in; a fresh run was started by hand.
+- Then (operator: "still says error"): the morning's brief kept "The read stopped early: TimeoutError" from the
+  05:27 read, which read 0 pages, though the 09:13 catch-up read the whole night. `cli.combine` now drops an early
+  stop from a read that read nothing when a later read follows (the bookmark never moved). Brief rewritten: 205 posts,
+  no banner.
 
 ## 2026-11-17 — an old post no longer reads as that day's news
 Operator: "so he's short again?" then "fix this please; it's very confusing". The day's brief paired Rhino's 14 Nov
