@@ -1,5 +1,16 @@
 # xbrief — session log
 
+## 2026-11-19 — logged out of X, and a pile of old tabs
+Operator: "what's going on with xbrief; can you please fix it", then "is this normal to have a gazillion tabs open?"
+Every read since the 19 Nov morning run hit "logged out" (05:27 timed out, 08:00 onward sent to x.com/), so that
+day's brief was empty. Brave updated itself at 21:58 on 18 Nov during a run; the runs after it failed.
+- Cause of the tabs: a run ends by killing Brave, which Brave counts as a crash, so the next start reopened every
+  tab. They piled up run after run (a 41 MB tab file), each loading x.com at start. That is the likely reason X
+  logged the profile out.
+- Fix: `browser.forget_tabs` clears the profile's saved tabs (`Default/Sessions`) before each launch and login
+  window, and `--hide-crash-restore-bubble` is on. The cookies and the login stay.
+- Operator logged in again; `probe` says logged in; a fresh run was started by hand.
+
 ## 2026-11-17 — an old post no longer reads as that day's news
 Operator: "so he's short again?" then "fix this please; it's very confusing". The day's brief paired Rhino's 14 Nov
 HYPE buy with his 9 Nov short post as key cards, each showing only a time; he had covered on the 10th and gone flat
