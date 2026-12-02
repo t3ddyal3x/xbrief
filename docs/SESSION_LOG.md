@@ -1,5 +1,17 @@
 # xbrief — session log
 
+## 2026-12-02 — the morning brief went out empty: Claude's usage limit
+Operator: "there's an issue with the xbrief morning pull". The 05:13 read was fine (6 pages, 528 posts), but at
+05:58 the video summaries and then the writer hit Claude's 5-hour limit ("resets 6:40am"), so the brief had 0
+stories, every post unsorted. The doctor still said "no faults": it looked only at the read.
+- Brief rewritten from the saved read (`rebrief`) after the limit lifted.
+- A run whose writer hits the 5-hour limit now waits for the reset time Claude gives (+2 min, if it lifts within
+  `config.LIMIT_WAIT_H`) and writes the brief again, holding the run lock; the page shows "Waiting for Claude's usage
+  limit to lift at HH:MM" (`brief.limit_reset`, `cli.cmd_run`). A weekly limit (a reset with a date) is not waited on.
+- The doctor now flags a newest brief whose writer failed.
+- Seen, not changed: the Spotify and Apple copies of one Knowledge Project episode were both run through Whisper,
+  because the first one's summary failed on the limit and the group fell through to the next place.
+
 ## 2026-11-19 — logged out of X, and a pile of old tabs
 Operator: "what's going on with xbrief; can you please fix it", then "is this normal to have a gazillion tabs open?"
 Every read since the 19 Nov morning run hit "logged out" (05:27 timed out, 08:00 onward sent to x.com/), so that

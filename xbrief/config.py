@@ -68,6 +68,7 @@ SITES_AFTER = "07:00"  # the daily check runs at the first look after this, loca
 RAW_KEEP_DAYS = 30
 MAX_PAGES = 20  # hard cap a run: a Recent page holds ~85 entries, a day is ~5 pages (hand run 2026-10-12)
 MAX_MINUTES = 40  # hard cap on one run's scrolling
+LIMIT_WAIT_H = 6  # a writer stopped by Claude's usage limit waits for its reset, if it lifts within this, and writes again
 VIDEO_MIN_S = 600  # a video is transcribed and summarised from 10 minutes long (operator, 2026-10-16)
 MAX_VIDEOS = 12  # long videos a brief reads, newest post first (a morning held 6 on 2026-10-16)
 FFMPEG = os.environ.get("XBRIEF_FFMPEG") or "/opt/homebrew/bin/ffmpeg"

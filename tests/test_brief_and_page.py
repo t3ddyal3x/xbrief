@@ -421,3 +421,16 @@ def test_an_earlier_post_is_context_never_the_news():
     quoting = parse.Post(id="9", handle="s", name="S", created_ms=1_794_700_000_000, text="look", quote=old)
     assert re.fullmatch(r"\w{3} \d{1,2} \w{3} \d\d:\d\d", json.loads(brief._line(quoting))["quotes"]["when"])
     assert re.search(r">@r · \w{3} \d{1,2} \w{3} \d\d:\d\d</a>", page.card(quoting))
+
+
+def test_limit_reset_is_read_from_claudes_message():
+    import datetime as dt
+    now = dt.datetime(2026, 12, 2, 6, 0)
+    err = "RuntimeError: claude exited 1: You've hit your 5-hour limit · resets 6:40am (America/New_York)"
+    assert brief.limit_reset(err, now) == dt.datetime(2026, 12, 2, 6, 40)
+    assert brief.limit_reset("You've hit your 5-hour limit · resets 1pm", now) == dt.datetime(2026, 12, 2, 13, 0)
+    assert brief.limit_reset("You've hit your 5-hour limit · resets 5:30am", now) == dt.datetime(2026, 12, 3, 5, 30)
+    assert brief.limit_reset("You've hit your 5-hour limit · resets 12:10am", now) == dt.datetime(2026, 12, 3, 0, 10)
+    assert brief.limit_reset("You've hit your weekly limit · resets Dec 5, 6am", now) is None
+    assert brief.limit_reset("RuntimeError: claude exited 1: timeout", now) is None
+    assert brief.limit_reset(None, now) is None

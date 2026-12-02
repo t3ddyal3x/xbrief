@@ -154,6 +154,14 @@ def cmd_run(a) -> int:
             return out
 
         name = publish(pages, meta, label, articles=articles, read_videos=read_videos)
+        at = brief.limit_reset(store.runs(limit=1)[0].get("writer_error"), dt.datetime.now())
+        if at and at - dt.datetime.now() < dt.timedelta(hours=config.LIMIT_WAIT_H):  # 2026-12-02: the 05:13 run's
+            at += dt.timedelta(minutes=2)  # writer hit the 5-hour limit and the morning's brief went out empty
+            log(f"brief {name}: Claude's usage limit; written again after {at:%H:%M}")
+            runner.write_progress(phase=f"waiting for Claude's usage limit to lift at {at:%H:%M}")
+            time.sleep(max(0.0, (at - dt.datetime.now()).total_seconds()))
+            runner.write_progress(phase="writing the brief", writing_ms=int(time.time() * 1000))
+            name = publish(pages, meta, label, articles=articles, read_videos=read_videos)
         runner.write_progress(phase="done", done=True, name=name, at=page.at_of(name, meta))
         pruned = collect.prune_raw()
         if pruned:

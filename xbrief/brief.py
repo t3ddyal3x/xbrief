@@ -24,7 +24,9 @@ talked about each, so the writer does not order them. [[post id]] marks belong t
 
 from __future__ import annotations
 
+import datetime as dt
 import json
+import re
 import subprocess
 import time
 from dataclasses import dataclass, field
@@ -254,6 +256,17 @@ def claude_cmd(model: str | None = None) -> list[str]:
     if model or config.MODEL:
         cmd += ["--model", model or config.MODEL]
     return cmd
+
+
+def limit_reset(error: str | None, now: dt.datetime) -> dt.datetime | None:
+    """When Claude's usage limit named in `error` lifts ("You've hit your 5-hour limit · resets 6:40am"), the next
+    such time after `now`; None for any other failure, or a reset given with a date (a weekly limit)."""
+    m = re.search(r"hit your .*?limit.*?resets (\d{1,2})(?::(\d{2}))?\s*(am|pm)\b", error or "", re.I)
+    if not m:
+        return None
+    h = int(m[1]) % 12 + (12 if m[3].lower() == "pm" else 0)
+    at = now.replace(hour=h, minute=int(m[2] or 0), second=0, microsecond=0)
+    return at if at > now else at + dt.timedelta(days=1)
 
 
 def ask_claude(text: str, timeout: int = 1800, model: str | None = None) -> str:

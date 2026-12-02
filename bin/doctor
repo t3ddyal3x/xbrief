@@ -42,6 +42,11 @@ if raws:
         faults.append(("runs", f"no run for {age_h:.0f} h (two a day)", "tail ~/Data/xbrief-data/logs/app.log runs.log"))
 else:
     print("xbrief  no run yet")
+from xbrief import store
+newest = (store.runs(limit=1) or [None])[0]
+if newest and newest.get("writer_error"):  # 2026-12-02: a brief with no stories read as "no faults"
+    faults.append(("brief", f"{newest['name']} has no stories: {newest['writer_error'][:160]}",
+                   f"xbrief/bin/xbrief rebrief <its raw file>"))
 if not faults:
     print("doctor: no faults")
 for what, why, fix in faults:
