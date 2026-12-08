@@ -5,7 +5,10 @@ Operator: "update the 10 videos to 12". The cap was already 12, but it counted r
 this morning's 12 held 2 read yesterday, so 10 were read anew ("Transcribing videos · 1 of 10") and 2 were left out.
 - `videos.read_all`: one read before rides along free; `config.MAX_VIDEOS` (12) is on what is read now, and the page's
   "past the cap" counts only unread ones left (`test_the_cap_counts_new_reads_only`).
-- This morning's brief rewritten from its saved read (`rebrief`) so the 2 left out were read.
+- This morning's brief rewritten from its saved read (`rebrief`) so the 2 left out were read (one recording, two
+  places); finished after a laptop crash: 623 posts, 31 theses, 74 topics.
+- Pushed the 8 commits since 2026-11-17 to GitHub; before that, a city in a test's sample message was swapped for
+  another in those unpushed commits (the code ignores it), keeping places out of the public history.
 
 ## 2026-12-02 — the morning brief went out empty: Claude's usage limit
 Operator: "there's an issue with the xbrief morning pull". The 05:13 read was fine (6 pages, 528 posts), but at
