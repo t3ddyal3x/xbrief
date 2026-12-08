@@ -483,3 +483,15 @@ def test_the_count_shown_is_of_the_videos_still_to_read():
                               get=fake_get(x_pages()), run=FakeRun(), ask=lambda t: SUMMARY)
     assert all(d.get("summary") for d in docs.values())
     assert [k for ph, k in said if ph == "transcribing videos"] == [{"videos": 0, "of": 2}, {"videos": 1, "of": 2}]
+
+
+def test_the_cap_counts_new_reads_only(monkeypatch):
+    """A recording read on an earlier day rides along: the cap is on what is read now (operator, 2026-12-08)."""
+    monkeypatch.setattr(config, "MAX_VIDEOS", 2)
+    videos.read(x_item("x-77"), get=fake_get(x_pages()), run=FakeRun(), ask=lambda t: SUMMARY)  # read before
+    posts = {}
+    for n, (by, vid, s) in enumerate([("a", "77", 1175), ("b", "88", 3000), ("c", "99", 5000), ("d", "66", 7000)]):
+        posts[str(n)] = p = parse.Post(str(n), by, "", 0, "")
+        p.media = [{"type": "video", "url": "u", "id": vid, "duration_s": s, "stream": STREAM}]
+    docs, left = videos.read_all(posts, get=fake_get(x_pages()), run=FakeRun(), ask=lambda t: SUMMARY)
+    assert left == 1 and sum(bool(d.get("summary")) for d in docs.values()) == 3  # the kept one and two new

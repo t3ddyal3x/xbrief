@@ -467,8 +467,9 @@ def recordings(docs: list[dict]) -> list[list[dict]]:
 
 def read_all(posts: dict[str, parse.Post], progress=None, log=None, get=http_get, run=subprocess.run,
              ask=None) -> tuple[dict[str, dict], int]:
-    """Every long recording of these posts read once (newest post first), at most config.MAX_VIDEOS; returns each
-    place's video by key, and how many recordings were past the cap. Each place is identified first, so one recording
+    """Every long recording of these posts read once (newest post first), at most config.MAX_VIDEOS new ones (one read
+    on an earlier day is kept and not counted: operator, 2026-12-08, a morning that read 10 of 12 and left 2); returns
+    each place's video by key, and how many recordings were past the cap. Each place is identified first, so one recording
     posted in several places is read from the best of them (`RANK`; the next if that fails) and copied to the rest."""
     progress = progress or (lambda phase, **k: None)
     log = log or (lambda line: None)
@@ -498,10 +499,13 @@ def read_all(posts: dict[str, parse.Post], progress=None, log=None, get=http_get
         return said(_summarised(r, ask), t0, took)
 
     pending = []  # (group, the summary being written while the next recording is transcribed)
-    todo = sum(not any(d.get("summary") for d in g) for g in groups[:config.MAX_VIDEOS])  # one already read is not counted
+    fresh = [g for g in groups if not any(d.get("summary") for d in g)]
+    left = {id(g) for g in fresh[config.MAX_VIDEOS:]}
+    taken = [g for g in groups if id(g) not in left]
+    todo = min(len(fresh), config.MAX_VIDEOS)
     i = 0
     with ThreadPoolExecutor(max_workers=SUMMARIES) as pool:
-        for g in groups[:config.MAX_VIDEOS]:
+        for g in taken:
             done = next((d for d in g if d.get("summary")), None)
             if not done:
                 progress("transcribing videos", videos=i, of=todo)
@@ -526,7 +530,7 @@ def read_all(posts: dict[str, parse.Post], progress=None, log=None, get=http_get
             docs[done["key"]] = done
             if done.get("summary"):
                 _copy(g, done, docs, log)
-    return docs, max(0, len(groups) - config.MAX_VIDEOS)
+    return docs, len(left)
 
 
 def _copy(g: list[dict], done: dict, docs: dict[str, dict], log) -> None:
