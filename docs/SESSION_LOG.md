@@ -9,6 +9,9 @@ this morning's 12 held 2 read yesterday, so 10 were read anew ("Transcribing vid
   places); finished after a laptop crash: 623 posts, 31 theses, 74 topics.
 - Pushed the 8 commits since 2026-11-17 to GitHub; before that, a city in a test's sample message was swapped for
   another in those unpushed commits (the code ignores it), keeping places out of the public history.
+- The 2026-11-10 scrub cleaned files, not commit messages: one message ("Run windows are … time", 2026-11-02) still
+  named the city. Reworded with git filter-repo and force-pushed (operator: "yes please"); backup of the old history
+  beside the git dir (`xbrief.git.bak-20261208`). Checked: no city in any message or file version on GitHub.
 
 ## 2026-12-02 — the morning brief went out empty: Claude's usage limit
 Operator: "there's an issue with the xbrief morning pull". The 05:13 read was fine (6 pages, 528 posts), but at
